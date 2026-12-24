@@ -1,0 +1,11 @@
+{
+  "outputDir": "/home/runner/.local/share/omgithub-playwright/output",
+  "browser": {
+    "browserName": "chromium",
+    "launchOptions": {
+      "executablePath": "/usr/bin/chromium",
+      "headless": false,
+      "args": ["--no-sandbox", "--disable-dev-shm-usage", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--window-size=1280,800"]
+    }
+  }
+}
