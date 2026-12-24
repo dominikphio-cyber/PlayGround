@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1411" />
+  <meta name="description" content="Midnight Eight — a 3D 8-ball pool game with realistic physics and blocky Roblox-style rivals." />
+  <title>Midnight Eight · 3D Pool Club</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23151517'/%3E%3Ccircle cx='32' cy='32' r='16' fill='%23f7f2e6'/%3E%3Ctext x='32' y='40' font-family='Arial' font-weight='900' font-size='24' text-anchor='middle' fill='%23151517'%3E8%3C/text%3E%3C/svg%3E" />
+  <script type="module" crossorigin src="./assets/index-B2X8AgxA.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DH6QTXOx.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene" aria-label="3D pool table"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header id="topbar" class="topbar" data-ui>
+      <div class="brand">
+        <div class="brand-ball" aria-hidden="true"><span>8</span></div>
+        <div class="brand-copy">
+          <div class="brand-title">MIDNIGHT <em>EIGHT</em></div>
+          <div class="brand-sub">BLOCKY BILLIARDS CLUB</div>
+        </div>
+      </div>
+
+      <div class="turn-pill" id="turnPill" data-player="0">
+        <div class="turn-group" id="turnGroup"></div>
+        <div class="turn-copy">
+          <strong id="turnTitle">YOUR TURN</strong>
+          <span id="turnSub">OPEN TABLE</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="icon-btn view-btn" id="viewBtn" type="button" title="Switch camera view" aria-label="Switch camera view">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5 12 4l9 4.5-9 4.5-9-4.5Zm2 4.2L12 16l7-3.3M5 16.4 12 20l7-3.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="viewLabel">ANGLE</span>
+        </button>
+        <button class="icon-btn square" id="soundBtn" type="button" title="Toggle sound" aria-label="Toggle sound">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.4l4.2 3.5V6L7.4 9.5H4Z" fill="currentColor"/><path class="wave" d="M15 9.2c1.2 1.5 1.2 4.1 0 5.6M17.6 6.8c2.5 2.9 2.5 7.5 0 10.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="mute" d="m15.5 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+        <button class="icon-btn square help-btn" id="helpBtn" type="button" title="How to play" aria-label="How to play">?</button>
+      </div>
+    </header>
+
+    <aside class="players" id="players" data-ui aria-label="Players">
+      <article class="player-card is-active" id="card0">
+        <div class="player-head">
+          <span class="mini-face mini-you" aria-hidden="true"><i></i><i></i><b></b></span>
+          <div class="player-id">
+            <strong>YOU</strong>
+            <small id="p0status">AT THE TABLE</small>
+          </div>
+          <span class="group-tag" id="p0group">OPEN</span>
+        </div>
+        <div class="balls-row" id="p0balls"></div>
+      </article>
+      <article class="player-card" id="card1">
+        <div class="player-head">
+          <span class="mini-face mini-rival" aria-hidden="true"><i></i><i></i><b></b></span>
+          <div class="player-id">
+            <strong>RIVAL</strong>
+            <small id="p1status">WAITING</small>
+          </div>
+          <span class="group-tag" id="p1group">OPEN</span>
+        </div>
+        <div class="balls-row" id="p1balls"></div>
+      </article>
+    </aside>
+
+    <div class="hint-bar" id="hintBar" data-ui>
+      <span class="hint-dot"></span>
+      <span id="hintText">Move to aim · Hold SPACE or SHOOT to strike</span>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <footer class="dock" id="dock" data-ui>
+      <div class="dock-spin">
+        <div class="spin-pad" id="spinPad" role="slider" aria-label="Cue ball spin — drag to add draw, follow or English" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0" tabindex="0">
+          <div class="spin-lines"><i></i><i></i></div>
+          <div class="spin-ball">
+            <span class="spin-spot" id="spinSpot"></span>
+            <span class="spin-dot" id="spinDot"></span>
+          </div>
+        </div>
+        <div class="spin-meta">
+          <span class="micro-label">SPIN</span>
+          <span id="spinDesc">STUN · CENTER</span>
+        </div>
+      </div>
+
+      <div class="dock-divider"></div>
+
+      <button class="shoot-btn" id="shootBtn" type="button">
+        <span class="shoot-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><circle cx="8" cy="16" r="4.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 16h16M25.5 12.8 29 16l-3.5 3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="shoot-copy">
+          <strong id="shootLabel">HOLD TO SHOOT</strong>
+          <small id="shootSub">release to strike</small>
+        </span>
+        <span class="shoot-kbd" id="shootKbd">SPACE</span>
+      </button>
+
+      <div class="dock-divider"></div>
+
+      <div class="dock-power">
+        <div class="power-top">
+          <span class="micro-label">POWER</span>
+          <b id="powerPct">0%</b>
+        </div>
+        <div class="power-track" id="powerTrack">
+          <div class="power-fill" id="powerFill"></div>
+          <div class="power-ticks" aria-hidden="true"></div>
+        </div>
+        <div class="power-hint" id="powerHint">Hold to charge, release to strike</div>
+      </div>
+
+      <div class="dock-divider"></div>
+
+      <button class="assist-btn" id="assistBtn" type="button" title="Auto-aim at the best pot (F)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span>AUTO<br>AIM</span>
+      </button>
+    </footer>
+
+    <div id="resultModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+      <div class="modal-card result-card">
+        <div class="eyebrow" id="resultEyebrow">GAME OVER</div>
+        <h2 id="resultTitle">YOU WIN</h2>
+        <p id="resultReason">8-ball pocketed cleanly.</p>
+        <div class="result-balls" id="resultBalls" aria-hidden="true"></div>
+        <div class="stats-row">
+          <div><span>SHOTS</span><b id="statShots">0</b></div>
+          <div><span>POTTED</span><b id="statPots">0</b></div>
+          <div><span>FOULS</span><b id="statFouls">0</b></div>
+        </div>
+        <button class="primary-btn" id="rematchBtn" type="button">REMATCH</button>
+      </div>
+    </div>
+
+    <div id="helpModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="modal-card help-card">
+        <button class="modal-close" id="helpClose" type="button" aria-label="Close help">×</button>
+        <div class="eyebrow">HOUSE RULES</div>
+        <h2 id="helpTitle">HOW TO PLAY</h2>
+        <div class="help-grid">
+          <div class="help-col">
+            <h3>CONTROLS</h3>
+            <ul class="key-list">
+              <li><span class="keys"><kbd>Mouse</kbd></span><span><b>Aim</b> — point where the cue ball should go. On touch, drag on the table.</span></li>
+              <li><span class="keys"><kbd>Space</kbd> / <kbd>Shoot</kbd></span><span><b>Power</b> — hold to charge, release to strike.</span></li>
+              <li><span class="keys"><kbd>Spin pad</kbd></span><span><b>English</b> — drag the red dot for draw, follow and side spin. Spin changes cushion rebounds and post-collision roll.</span></li>
+              <li><span class="keys"><kbd>A</kbd> <kbd>D</kbd> / <kbd>←</kbd> <kbd>→</kbd></span><span><b>Fine aim</b> — nudge the cue left and right.</span></li>
+              <li><span class="keys"><kbd>F</kbd></span><span><b>Auto-aim</b> — snaps to the best open pot; you still control power and spin.</span></li>
+              <li><span class="keys"><kbd>V</kbd></span><span><b>Camera</b> — switch between the angle and overhead views.</span></li>
+            </ul>
+          </div>
+          <div class="help-col">
+            <h3>8-BALL, SIMPLIFIED</h3>
+            <ul class="rule-list">
+              <li>The table is <b>open</b> after the break. The first legal ball you pot decides whether you own <b>solids</b> or <b>stripes</b>.</li>
+              <li>Pot one of your own balls and you shoot again. Miss or pot only the rival's ball and the turn passes.</li>
+              <li>Fouls — scratching the cue ball, hitting the wrong group first, or failing to hit a rail — hand your rival <b>ball in hand</b>.</li>
+              <li>Clear your group, then pot the <b>8-ball</b> to win. Potting the 8 early, or scratching on the 8, loses the game.</li>
+              <li>After a break scratch, the incoming player places the cue ball behind the <b>head string</b> (gold zone).</li>
+            </ul>
+          </div>
+        </div>
+        <button class="primary-btn" id="helpGotIt" type="button">GOT IT</button>
+      </div>
+    </div>
+
+    <div id="loader">
+      <div class="loader-inner">
+        <div class="loader-ball"><span>8</span></div>
+        <div class="loader-title">MIDNIGHT EIGHT</div>
+        <div class="loader-sub">RACKING THE TABLE…</div>
+        <div class="loader-bar"><i></i></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
